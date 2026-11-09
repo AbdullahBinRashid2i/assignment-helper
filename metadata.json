@@ -1,0 +1,6 @@
+{
+  "name": "TaskScaffold AI",
+  "description": "Empathetic academic companion integrated with Google Classroom. Converts overwhelming assignments into 5-minute micro-tasks, provides starter bases, 60-second material digests, and a Socratic tutor.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
