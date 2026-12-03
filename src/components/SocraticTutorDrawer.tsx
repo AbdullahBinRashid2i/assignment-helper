@@ -1,12 +1,13 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Send, X, Sparkles } from 'lucide-react';
-import { ChatMessage, Assignment, MicroTask } from '../types';
+import { Send, X, ShieldCheck, Lock } from 'lucide-react';
+import { ChatMessage, Assignment, MicroTask, LanguageMode } from '../types';
 
 interface SocraticTutorDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   assignment?: Assignment | null;
   currentTask?: MicroTask | null;
+  language?: LanguageMode;
 }
 
 export const SocraticTutorDrawer: React.FC<SocraticTutorDrawerProps> = ({
@@ -14,16 +15,15 @@ export const SocraticTutorDrawer: React.FC<SocraticTutorDrawerProps> = ({
   onClose,
   assignment,
   currentTask,
+  language = 'en',
 }) => {
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: 'welcome',
       role: 'assistant',
-      content: `Hi there. I'm your Socratic coach.
+      content: `Hey! I'm your study coach.
 
-I won't write answers or essays for you, but I'll help you break down tricky concepts, debug code, or brainstorm ideas step-by-step.
-
-What part feels intimidating right now?`,
+We'll figure this out together one small step at a time—no stress, no judgment. What part feels confusing or stuck right now?`,
       timestamp: Date.now(),
     },
   ]);
@@ -45,8 +45,8 @@ What part feels intimidating right now?`,
           {
             id: `task-nudge-${Date.now()}`,
             role: 'assistant',
-            content: `You're on Step ${currentTask.stepNumber}: "${currentTask.title}".
-How would you like to get started on this?`,
+            content: `Looks like you're on Step ${currentTask.stepNumber}: "${currentTask.title}".
+Want a quick analogy or a tiny 2-minute hint to kick it off?`,
             timestamp: Date.now(),
           },
         ];
@@ -92,6 +92,7 @@ How would you like to get started on this?`,
                 tip: currentTask.actionableTip,
               }
             : null,
+          language,
         }),
       });
 
@@ -113,7 +114,7 @@ How would you like to get started on this?`,
           id: `err-${Date.now()}`,
           role: 'assistant',
           content:
-            "Take a gentle breath. Let's look at one tiny piece of the problem at a time. What's the very first requirement?",
+            "Take a quick breath—let's look at just one tiny piece. What's the very first thing you already know about this question?",
           timestamp: Date.now(),
         },
       ]);
@@ -131,26 +132,41 @@ How would you like to get started on this?`,
 
   return (
     <div
-      className={`fixed inset-y-0 right-0 z-50 w-full sm:w-[420px] bg-white dark:bg-slate-900 border-l border-stone-200 dark:border-slate-800 shadow-xl flex flex-col transition-transform duration-300 ${
+      className={`fixed inset-y-0 right-0 z-50 w-full sm:w-[430px] bg-white dark:bg-slate-900 border-l border-stone-200 dark:border-slate-800 shadow-xl flex flex-col transition-transform duration-300 ${
         isOpen ? 'translate-x-0' : 'translate-x-full'
       }`}
     >
       {/* Header */}
       <div className="p-4 border-b border-stone-200 dark:border-slate-800 flex items-center justify-between">
-        <div>
-          <h3 className="font-semibold text-sm text-stone-900 dark:text-white">
-            Socratic Coach
-          </h3>
-          <p className="text-[11px] text-stone-400">
-            Guided hints · Anti-plagiarism
+        <div className="space-y-0.5">
+          <div className="flex items-center gap-2">
+            <h3 className="font-semibold text-sm text-stone-900 dark:text-white">
+              Socratic Study Coach
+            </h3>
+            <span className="inline-flex items-center gap-1 text-[10px] text-stone-500 dark:text-slate-400 bg-stone-100 dark:bg-slate-800 px-2 py-0.5 rounded-full">
+              <Lock className="w-2.5 h-2.5" />
+              <span>Private</span>
+            </span>
+          </div>
+          <p className="text-[11px] text-stone-500 dark:text-slate-400">
+            Friendly hints · Never writes answers for you
           </p>
         </div>
         <button
           onClick={onClose}
-          className="p-1.5 text-stone-400 hover:text-stone-700 dark:hover:text-slate-200 rounded-lg transition-colors cursor-pointer"
+          className="min-w-[48px] min-h-[48px] flex items-center justify-center text-stone-400 hover:text-stone-700 dark:hover:text-slate-200 rounded-xl hover:bg-stone-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+          aria-label="Close coach"
         >
-          <X className="w-4 h-4" />
+          <X className="w-5 h-5" />
         </button>
+      </div>
+
+      {/* Supportive Anti-Plagiarism Boundary Notice (Coral reserved for integrity/safety) */}
+      <div className="px-4 py-2.5 bg-rose-50 dark:bg-rose-950/30 border-b border-rose-200/70 dark:border-rose-900/50 flex items-start gap-2 text-[11px] text-rose-800 dark:text-rose-200 leading-relaxed">
+        <ShieldCheck className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400 mt-0.5" />
+        <span>
+          TaskScaffold supports your thinking—it never writes answers for you, keeping your work 100% original.
+        </span>
       </div>
 
       {/* Messages */}
@@ -176,19 +192,19 @@ How would you like to get started on this?`,
         })}
         {isLoading && (
           <div className="text-stone-400 text-xs italic">
-            Thinking of a hint...
+            Thinking of a helpful nudge…
           </div>
         )}
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Minimal nudges */}
-      <div className="px-4 py-2 border-t border-stone-100 dark:border-slate-800 flex gap-1.5 overflow-x-auto no-scrollbar">
+      {/* 48px+ Quick Nudge Chips */}
+      <div className="px-4 py-2.5 border-t border-stone-100 dark:border-slate-800 flex gap-2 overflow-x-auto no-scrollbar">
         {nudges.map((n, idx) => (
           <button
             key={idx}
             onClick={() => handleSendMessage(n)}
-            className="text-[11px] whitespace-nowrap bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 px-2.5 py-1 rounded-md text-stone-600 dark:text-slate-300 transition-colors shrink-0 cursor-pointer"
+            className="min-h-[48px] text-xs whitespace-nowrap bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 px-3.5 rounded-xl text-stone-700 dark:text-slate-200 font-medium transition-colors shrink-0 cursor-pointer"
           >
             {n}
           </button>
@@ -208,15 +224,16 @@ How would you like to get started on this?`,
             type="text"
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
-            placeholder="Ask a question..."
-            className="flex-1 bg-stone-50 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-stone-900 dark:text-white placeholder:text-stone-400 focus:outline-none focus:ring-1 focus:ring-stone-400"
+            placeholder="Ask what's confusing you…"
+            className="flex-1 min-h-[48px] bg-stone-50 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 rounded-xl px-4 py-2 text-xs text-stone-900 dark:text-white placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
           />
           <button
             type="submit"
             disabled={!inputValue.trim() || isLoading}
-            className="p-2 bg-stone-900 dark:bg-emerald-600 text-white rounded-xl transition-colors disabled:opacity-40 cursor-pointer"
+            className="min-h-[48px] min-w-[48px] px-4 bg-stone-900 dark:bg-emerald-600 text-white rounded-xl transition-colors disabled:opacity-40 cursor-pointer flex items-center justify-center gap-1.5 text-xs font-semibold"
           >
-            <Send className="w-3.5 h-3.5" />
+            <Send className="w-4 h-4" />
+            <span>Send</span>
           </button>
         </form>
       </div>

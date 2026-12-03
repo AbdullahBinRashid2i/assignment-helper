@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Copy, Check, Download, RefreshCw, MessageSquare } from 'lucide-react';
+import { Copy, Check, Download, RefreshCw, Lock, Sparkles } from 'lucide-react';
 import { StarterBase, Assignment } from '../types';
+import { ConfirmDialog } from './ConfirmDialog';
 
 interface StarterBaseStudioProps {
   assignment: Assignment;
@@ -11,13 +12,13 @@ interface StarterBaseStudioProps {
 }
 
 export const StarterBaseStudio: React.FC<StarterBaseStudioProps> = ({
-  assignment,
   starterBase,
   isLoading,
   onRegenerate,
   onAskTutorAboutCode,
 }) => {
   const [copied, setCopied] = useState(false);
+  const [confirmRegenerateOpen, setConfirmRegenerateOpen] = useState(false);
 
   const handleCopy = () => {
     if (!starterBase) return;
@@ -28,7 +29,9 @@ export const StarterBaseStudio: React.FC<StarterBaseStudioProps> = ({
 
   const handleDownload = () => {
     if (!starterBase) return;
-    const blob = new Blob([starterBase.content], { type: 'text/plain;charset=utf-8' });
+    const blob = new Blob([starterBase.content], {
+      type: 'text/plain;charset=utf-8',
+    });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
@@ -41,9 +44,9 @@ export const StarterBaseStudio: React.FC<StarterBaseStudioProps> = ({
 
   if (isLoading) {
     return (
-      <div className="bg-white dark:bg-slate-800/80 border border-stone-200/80 dark:border-slate-800 rounded-2xl p-12 text-center">
+      <div className="bg-white dark:bg-slate-900/90 border border-stone-200 dark:border-slate-800 rounded-2xl p-12 text-center">
         <p className="text-sm text-stone-500 dark:text-slate-400">
-          Generating starter code and outline...
+          Setting up your private starter skeleton…
         </p>
       </div>
     );
@@ -51,15 +54,15 @@ export const StarterBaseStudio: React.FC<StarterBaseStudioProps> = ({
 
   if (!starterBase) {
     return (
-      <div className="bg-white dark:bg-slate-800/80 border border-stone-200/80 dark:border-slate-800 rounded-2xl p-12 text-center space-y-4">
+      <div className="bg-white dark:bg-slate-900/90 border border-stone-200 dark:border-slate-800 rounded-2xl p-12 text-center space-y-4">
         <p className="text-sm text-stone-500 dark:text-slate-400">
-          No starter template ready yet.
+          Ready to build your personal starter base?
         </p>
         <button
           onClick={onRegenerate}
-          className="text-xs font-medium text-white bg-stone-900 dark:bg-emerald-600 hover:bg-stone-800 dark:hover:bg-emerald-500 px-4 py-2 rounded-lg transition-colors cursor-pointer"
+          className="min-h-[48px] text-xs font-semibold text-white bg-stone-900 dark:bg-emerald-600 hover:bg-stone-800 dark:hover:bg-emerald-500 px-5 py-2.5 rounded-xl transition-colors cursor-pointer"
         >
-          Generate Starter Base
+          Create Starter Base
         </button>
       </div>
     );
@@ -69,59 +72,67 @@ export const StarterBaseStudio: React.FC<StarterBaseStudioProps> = ({
 
   return (
     <div className="space-y-4">
-      
-      {/* File Action Bar */}
-      <div className="flex items-center justify-between text-xs text-stone-500 dark:text-slate-400 py-2 border-b border-stone-200/60 dark:border-slate-800">
-        <div className="flex items-center gap-2 font-mono">
-          <span className="font-semibold text-stone-800 dark:text-slate-200">
-            {starterBase.filename}
+      {/* Private Personal Notebook Framing */}
+      <div className="bg-white dark:bg-slate-900/90 border border-stone-200 dark:border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2 text-xs text-stone-600 dark:text-slate-300">
+          <Lock className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+          <span>
+            <strong>Private Notebook:</strong> Your work stays 100% yours. Fill in the{' '}
+            <code># TODO</code> spots at your own pace.
           </span>
-          <span>·</span>
-          <span>{lines.length} lines</span>
         </div>
+        <span className="font-mono text-xs font-semibold text-stone-700 dark:text-slate-200">
+          {starterBase.filename} · {lines.length} lines
+        </span>
+      </div>
 
-        <div className="flex items-center gap-2">
-          <button
-            onClick={onAskTutorAboutCode}
-            className="text-stone-600 dark:text-slate-300 hover:text-stone-900 dark:hover:text-white px-2.5 py-1 rounded transition-colors cursor-pointer"
-          >
-            Ask Coach
-          </button>
+      {/* Action Bar (All 48px+ touch targets with labels) */}
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <button
+          onClick={onAskTutorAboutCode}
+          className="min-h-[48px] px-4 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 flex items-center gap-1.5 transition-colors cursor-pointer"
+        >
+          <Sparkles className="w-4 h-4" />
+          <span>Ask Coach</span>
+        </button>
 
-          <button
-            onClick={onRegenerate}
-            className="p-1.5 text-stone-400 hover:text-stone-700 dark:hover:text-slate-200 rounded transition-colors cursor-pointer"
-            title="Regenerate"
-          >
-            <RefreshCw className="w-3.5 h-3.5" />
-          </button>
+        <button
+          onClick={() => setConfirmRegenerateOpen(true)}
+          className="min-h-[48px] px-4 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-medium text-stone-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-800 flex items-center gap-1.5 transition-colors cursor-pointer"
+        >
+          <RefreshCw className="w-4 h-4" />
+          <span>Reset Template</span>
+        </button>
 
-          <button
-            onClick={handleCopy}
-            className="text-stone-700 dark:text-slate-300 hover:text-stone-900 dark:hover:text-white px-2.5 py-1 rounded border border-stone-200 dark:border-slate-700 transition-colors cursor-pointer flex items-center gap-1"
-          >
-            {copied ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
-            <span>{copied ? 'Copied' : 'Copy'}</span>
-          </button>
+        <button
+          onClick={handleCopy}
+          className="min-h-[48px] px-4 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-medium text-stone-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-800 flex items-center gap-1.5 transition-colors cursor-pointer"
+        >
+          {copied ? (
+            <Check className="w-4 h-4 text-emerald-600" />
+          ) : (
+            <Copy className="w-4 h-4" />
+          )}
+          <span>{copied ? 'Copied!' : 'Copy'}</span>
+        </button>
 
-          <button
-            onClick={handleDownload}
-            className="text-stone-700 dark:text-slate-300 hover:text-stone-900 dark:hover:text-white px-2.5 py-1 rounded border border-stone-200 dark:border-slate-700 transition-colors cursor-pointer flex items-center gap-1"
-          >
-            <Download className="w-3 h-3" />
-            <span>Download</span>
-          </button>
-        </div>
+        <button
+          onClick={handleDownload}
+          className="min-h-[48px] px-4 rounded-xl bg-stone-900 dark:bg-emerald-600 hover:bg-stone-800 dark:hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+        >
+          <Download className="w-4 h-4" />
+          <span>Download</span>
+        </button>
       </div>
 
       {/* Code Editor Preview */}
       <div className="bg-slate-950 text-slate-100 rounded-2xl border border-slate-800 overflow-hidden font-mono text-xs shadow-xs">
-        <div className="p-5 overflow-x-auto max-h-[560px] overflow-y-auto leading-relaxed">
+        <div className="p-5 overflow-x-auto max-h-[540px] overflow-y-auto leading-relaxed">
           <table className="w-full border-collapse">
             <tbody>
               {lines.map((line, index) => (
                 <tr key={index} className="hover:bg-slate-900/40">
-                  <td className="pr-4 select-none text-right text-slate-600 tabular-nums w-8 text-[11px]">
+                  <td className="pr-4 select-none text-right text-slate-500 tabular-nums w-8 text-[11px]">
                     {index + 1}
                   </td>
                   <td className="whitespace-pre text-slate-100 pl-2">
@@ -134,10 +145,23 @@ export const StarterBaseStudio: React.FC<StarterBaseStudioProps> = ({
         </div>
       </div>
 
-      <p className="text-xs text-stone-400 dark:text-slate-500 italic">
-        Anti-Plagiarism Scaffold: Starter boilerplate with TODO comments so you never face a blank screen.
+      {/* Anti-Plagiarism Boundary Notice */}
+      <p className="text-xs text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 rounded-xl px-4 py-3">
+        <strong>Originality First:</strong> This starter base gives you clean structure without solving the core problem—so your submission stays 100% yours.
       </p>
 
+      <ConfirmDialog
+        isOpen={confirmRegenerateOpen}
+        title="Reset Starter Base template?"
+        message="This will generate a fresh starter skeleton and replace the current template view."
+        confirmLabel="Yes, reset template"
+        cancelLabel="Keep current"
+        onConfirm={() => {
+          setConfirmRegenerateOpen(false);
+          onRegenerate();
+        }}
+        onCancel={() => setConfirmRegenerateOpen(false)}
+      />
     </div>
   );
 };

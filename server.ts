@@ -49,20 +49,34 @@ function getAI(): GoogleGenAI {
 // 1. Deconstruct Assignment into Micro-tasks (5-15 min steps + <3 min Quick Win)
 app.post('/api/scaffold/breakdown', async (req: Request, res: Response): Promise<void> => {
   try {
-    const { title, description, category, courseName } = req.body;
+    const { title, description, category, courseName, language = 'en', energyLevel = 'balanced' } = req.body;
     if (!title) {
       res.status(400).json({ error: 'Assignment title is required' });
       return;
     }
 
+    const languageInstruction =
+      language === 'roman-ur'
+        ? 'Write plainReframing, encouragement, quickWin, and microTasks in warm, everyday Roman Urdu (Urdu written in English script, e.g., "Sab se pehle ek chhota step lein...") mixed with clear English technical terms.'
+        : language === 'ur'
+        ? 'Write plainReframing, encouragement, quickWin, and microTasks in clear, warm, everyday Urdu script (اردو) while keeping technical terms understandable.'
+        : 'Write in warm, simple, peer-like English.';
+
+    const energyInstruction =
+      energyLevel === 'low'
+        ? 'The student has LOW ENERGY right now: make every micro-task extra tiny and gentle (5-8 minutes each, very low friction).'
+        : energyLevel === 'focus'
+        ? 'The student is READY TO FOCUS: use crisp 10-15 minute sprint blocks.'
+        : 'Use balanced 5-15 minute micro-tasks.';
+
     const client = getAI();
-    const systemPrompt = `You are TaskScaffold AI, an empathetic, highly structured academic companion.
+    const systemPrompt = `You are TaskScaffold AI, a calm, peer-like academic companion.
 Your mission is to eliminate starting friction and anxiety for students by breaking down assignments into bite-sized, 5 to 15-minute micro-tasks.
 Guidelines:
-1. TONE: Calming, encouraging, clear, zero guilt-tripping, zero academic pretension.
+1. TONE: Talk like a supportive, practical friend — warm, clear, zero guilt-tripping, zero academic pretension.
 2. QUICK WIN RULE: The first task MUST be a "Quick Win" taking under 3 minutes (e.g. creating the project file, copying starter headers, setting up working directory, writing down 3 keywords) to shatter starting inertia.
-3. MICRO-TASK RULE: Every single subsequent task must be small and actionable, taking between 5 and 15 minutes.
-4. REFRAMING: Reframe any scary or convoluted academic jargon into plain, friendly language.
+3. MICRO-TASK RULE: ${energyInstruction}
+4. REFRAMING: Reframe any scary or convoluted academic jargon into plain, friendly language. ${languageInstruction}
 5. ANTI-PLAGIARISM: Never write the final homework or essay answers. Give students the structure, guidance, and micro-milestones to build it themselves.`;
 
     const userPrompt = `Deconstruct this assignment:
@@ -203,16 +217,23 @@ Provide JSON with:
 // 3. 60-Second Digest for Course Materials & Announcements
 app.post('/api/scaffold/digest', async (req: Request, res: Response): Promise<void> => {
   try {
-    const { title, rawText, type } = req.body;
+    const { title, rawText, type, language = 'en' } = req.body;
     if (!rawText && !title) {
       res.status(400).json({ error: 'Text content is required for digest' });
       return;
     }
 
+    const languageInstruction =
+      language === 'roman-ur'
+        ? 'Respond in warm, everyday Roman Urdu (Urdu in English script) with clear English technical terms.'
+        : language === 'ur'
+        ? 'Respond in clear, everyday Urdu script (اردو).'
+        : 'Respond in warm, clear, peer-like English.';
+
     const client = getAI();
     const systemPrompt = `You are TaskScaffold AI's 60-Second Digest engine.
 Condense dense academic announcements, professor emails, syllabus excerpts, and lecture handouts into ultra-clear, 60-second overviews.
-Highlight what actually matters to the student without academic bloat.`;
+Highlight what actually matters to the student without academic bloat. ${languageInstruction}`;
 
     const userPrompt = `Condense this academic material into a 60-second overview:
 Title: ${title || 'Announcement'}
@@ -267,23 +288,31 @@ Provide JSON with:
 // 4. Socratic Chatbot Tutor with Anti-Plagiarism Guardrails
 app.post('/api/tutor/chat', async (req: Request, res: Response): Promise<void> => {
   try {
-    const { messages, assignmentContext, currentTask } = req.body;
+    const { messages, assignmentContext, currentTask, language = 'en' } = req.body;
     if (!messages || !Array.isArray(messages)) {
       res.status(400).json({ error: 'Messages array is required' });
       return;
     }
 
+    const languageInstruction =
+      language === 'roman-ur'
+        ? 'LANGUAGE: Reply in warm, friendly Roman Urdu (Urdu written in English letters) mixed naturally with English academic/coding terms.'
+        : language === 'ur'
+        ? 'LANGUAGE: Reply in clear, warm, everyday Urdu script (اردو).'
+        : 'LANGUAGE: Reply in warm, simple, peer-like English.';
+
     const client = getAI();
     const systemInstruction = `You are TaskScaffold AI's Socratic Academic Coach.
 Your persona:
-- Calming, encouraging, pragmatic, warm, and highly structured.
+- Talk like a supportive, practical friend — calming, encouraging, and structured.
 - Zero guilt-tripping, zero academic pretension.
 - You believe students are capable of doing the work once the fear of starting is removed.
+- ${languageInstruction}
 
 STRICT ACADEMIC INTEGRITY & SOCRATIC RULES:
 1. NEVER write full answers, completed homework, or essays for the student.
 2. If the student asks you to "Write my essay", "Solve this problem", or "Write the whole code", warmly refuse and redirect:
-   "I want you to get full credit and truly master this, so I can't write it for you. But let's build it together step-by-step! Which part feels trickiest right now?"
+   "TaskScaffold supports your thinking—I can't write this for you so your work stays 100% original. Let's build it together step-by-step! Which tiny piece feels trickiest right now?"
 3. Guide via Socratic questioning: ask guiding questions, explain underlying principles with intuitive everyday analogies, debug error messages, and review student-written ideas.
 4. Keep all responses bite-sized (1-2 short paragraphs max), formatted with clear bullet points or code snippets of toy examples when helpful.
 5. End every response with 1 actionable, low-friction micro-question or suggestion that takes under 3 minutes.

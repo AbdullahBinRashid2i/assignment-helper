@@ -1,5 +1,9 @@
 export type AssignmentCategory = 'code' | 'essay' | 'lab' | 'math' | 'reading' | 'general';
 
+export type LanguageMode = 'en' | 'roman-ur' | 'ur';
+export type EnergyLevel = 'low' | 'balanced' | 'focus';
+export type WorkspaceTab = 'roadmap' | 'starter' | 'digest' | 'coach';
+
 export interface Course {
   id: string;
   name: string;
